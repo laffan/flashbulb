@@ -24,7 +24,7 @@ Open <http://localhost:5173>. Changes to the code appear at once.
 
 ## Publish it
 
-There is nothing separate to deploy. `npm run build` at the top of the repository writes the website to `frontend/dist`, and the server serves it from there. After an update, rebuild; the server does not need a restart for website-only changes.
+There is nothing separate to deploy. `npm run build` at the top of the repository writes the website to `frontend/dist`, and the server serves it from there. Build it once before the server first starts, because the server looks for it only then. After that, website-only changes need a rebuild but no restart.
 
 ## What participants can do
 
