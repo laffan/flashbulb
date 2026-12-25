@@ -1,0 +1,19 @@
+{
+  "name": "flashbulb",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22.22" },
+  "workspaces": ["server", "server/engine", "frontend", "app", "testbed"],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w frontend",
+    "dev:testbed": "npm run dev -w testbed",
+    "build": "npm run build -w server && npm run build -w frontend",
+    "build:all": "npm run build && npm run build -w app && npm run build -w testbed",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "seed": "npm run seed -w server",
+    "admin": "npm run admin -w server --"
+  }
+}

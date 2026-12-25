@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.env
+.env.local
+*.tsbuildinfo
+
+# server runtime data (database, photos, dev secret)
+server/data/
+
+# Rust / Tauri build output
+target/
+**/src-tauri/gen/schemas/
