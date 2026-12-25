@@ -48,7 +48,7 @@ export function accountRoutes(app: FastifyInstance, ctx: Context) {
 
   app.get("/study", async (): Promise<StudyInfo> => {
     const s = getSettings(db);
-    return { registration: s.registration, consentTitle: s.consentTitle, consentText: s.consentText, consentVersion: s.consentVersion };
+    return { registration: s.registration, contact: s.contact, consentTitle: s.consentTitle, consentText: s.consentText, consentVersion: s.consentVersion };
   });
 
   app.post("/auth/signup", strict, async (req, reply) => {

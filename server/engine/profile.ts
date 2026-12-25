@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Otherwise Zod tests whether it may generate code, which a strict content security policy reports as a violation.
+z.config({ jitless: true });
+
 /**
  * A decay profile is the complete, portable description of how memories degrade:
  * when, how strongly, in which ways, through which model, with which words.

@@ -31,8 +31,24 @@ export function Welcome({ onSignedIn }: { onSignedIn: (me: Me) => void }) {
             <button type="button" className="text-button" onClick={() => (setMode(signup ? "login" : "signup"), setError(null))}>{signup ? "Log in" : "Create an account"}</button>
           </p>
         )}
+        {study.data?.contact && <p className="muted">Need help? {study.data.contact}</p>}
       </form>
     </div>
+  );
+}
+
+const Paragraphs = ({ children }: { children: string }) => children.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>);
+
+/** What the person agreed to, and whom to ask, for reading again later. */
+export function AboutStudy() {
+  const { data } = useLoad(api.study, []);
+  if (!data) return null;
+  return (
+    <section className="form">
+      <h2>About this project</h2>
+      <details className="prose"><summary>{data.consentTitle}</summary><Paragraphs>{data.consentText}</Paragraphs></details>
+      {data.contact && <p>Questions or problems: {data.contact}</p>}
+    </section>
   );
 }
 
@@ -46,7 +62,7 @@ export function Consent({ onAccepted, onLogout }: { onAccepted: (me: Me) => void
   return (
     <div className="consent">
       <h1>{consentTitle}</h1>
-      {consentText.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+      <Paragraphs>{consentText}</Paragraphs>
       <form className="form" onSubmit={(e) => (e.preventDefault(), run(async () => {
         try {
           onAccepted(await api.consent(consentVersion));

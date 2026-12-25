@@ -6,14 +6,14 @@
   "engines": { "node": ">=22.22" },
   "workspaces": ["server", "server/engine", "frontend", "app", "testbed"],
   "scripts": {
-    "dev:server": "npm run dev -w server",
-    "dev:web": "npm run dev -w frontend",
-    "dev:testbed": "npm run dev -w testbed",
-    "build": "npm run build -w server && npm run build -w frontend",
-    "build:all": "npm run build && npm run build -w app && npm run build -w testbed",
+    "dev:server": "npm run dev -w @flashbulb/server",
+    "dev:web": "npm run dev -w @flashbulb/frontend",
+    "dev:testbed": "npm run dev -w @flashbulb/testbed",
+    "build": "npm run build -w @flashbulb/server && npm run build -w @flashbulb/frontend",
+    "build:all": "npm run build && npm run build -w @flashbulb/app && npm run build -w @flashbulb/testbed",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
-    "seed": "npm run seed -w server",
-    "admin": "npm run admin -w server --"
+    "seed": "npm run seed -w @flashbulb/server",
+    "admin": "npm run admin -w @flashbulb/server --"
   }
 }

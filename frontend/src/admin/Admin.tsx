@@ -200,6 +200,9 @@ function StudyPage() {
             <option value="open">Open to anyone</option><option value="code">Need an invitation code</option><option value="closed">Closed</option></select></label>
           {form.registration === "code" && <label>Invitation code<input required value={form.registrationCode} onChange={(e) => set({ registrationCode: e.target.value })} /></label>}
         </fieldset>
+        <fieldset><legend>Contact</legend>
+          <label>How participants reach you<input maxLength={300} value={form.contact} placeholder="An email address or phone number" onChange={(e) => set({ contact: e.target.value })} /><small>Shown at login and in everyone's settings. They need it if they forget their password, and app stores require it.</small></label>
+        </fieldset>
         <fieldset><legend>Consent</legend>
           <label>Heading<input required value={form.consentTitle} onChange={(e) => set({ consentTitle: e.target.value })} /></label>
           <label>Text<textarea required rows={18} value={form.consentText} onChange={(e) => set({ consentText: e.target.value })} /><small>Everyone must accept this before using the app. Leave an empty line between paragraphs.</small></label>

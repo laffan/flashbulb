@@ -8,6 +8,8 @@ export const settingsSchema = z.object({
   dailyCallLimit: z.number().int().min(0).max(1_000_000),
   registration: z.enum(["open", "code", "closed"]),
   registrationCode: z.string().max(100),
+  /** How participants reach the project team. Shown at login and in their settings. */
+  contact: z.string().max(300),
   consentTitle: z.string().min(1).max(200),
   consentText: z.string().min(1).max(50_000),
   /** Raising this asks every participant to agree again before continuing. */
@@ -21,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyCallLimit: 200,
   registration: "open",
   registrationCode: "",
+  contact: "",
   consentTitle: "Before you start",
   consentText: `PLACEHOLDER: replace with the wording your review board approves.
 

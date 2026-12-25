@@ -1,4 +1,4 @@
 /* A web page in a native shell should not betray itself by selecting labels or bouncing sideways. */
 html { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-input, textarea, .caption, .comment { -webkit-user-select: text; user-select: text; }
+input, textarea, .post p, .comments p, .consent, .prose { -webkit-user-select: text; user-select: text; }

@@ -5,7 +5,6 @@ import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import Fastify from "fastify";
-import type { FastifyServerOptions } from "fastify";
 import type { Config } from "./config.ts";
 import type { Context } from "./context.ts";
 import { Keys } from "./crypto.ts";
@@ -29,10 +28,15 @@ export function createContext(config: Config, overrides: Partial<Context> = {}):
   };
 }
 
-export async function buildApp(ctx: Context, logger: FastifyServerOptions["logger"] = false) {
+/** Leaves out client addresses and query strings (photo links carry signatures), so the log identifies nobody. */
+const serializers = { req: (req: { method: string; url: string }) => ({ method: req.method, path: req.url.split("?")[0] }) };
+
+const PAGE_POLICY = "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+
+export async function buildApp(ctx: Context, logLevel?: "info" | "debug") {
   const { config } = ctx;
   // Trust X-Forwarded-For only from this machine, where Apache runs; rate limits key on the client address.
-  const app = Fastify({ logger, trustProxy: "loopback", bodyLimit: 1024 * 1024 });
+  const app = Fastify({ logger: logLevel ? { level: logLevel, serializers } : false, trustProxy: "loopback", bodyLimit: 1024 * 1024 });
 
   await app.register(cookie);
   // Cross-origin callers (the app) use bearer tokens; cookies are never accepted cross-origin.
@@ -80,6 +84,8 @@ export async function buildApp(ctx: Context, logger: FastifyServerOptions["logge
       // Built assets have a content hash in their name; everything else must be rechecked after a deploy.
       setHeaders: (reply, path) => {
         reply.header("cache-control", path.includes("/assets/") ? "public, max-age=31536000, immutable" : "no-cache");
+        reply.header("x-content-type-options", "nosniff").header("referrer-policy", "same-origin");
+        if (path.endsWith(".html")) reply.header("content-security-policy", PAGE_POLICY);
       },
     });
   }

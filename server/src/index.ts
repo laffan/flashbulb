@@ -4,7 +4,7 @@ import { startWorker } from "./decay/worker.ts";
 
 const config = loadConfig();
 const ctx = createContext(config);
-const app = await buildApp(ctx, { level: config.production ? "info" : "debug" });
+const app = await buildApp(ctx, config.production ? "info" : "debug");
 
 await app.listen({ host: config.host, port: config.port });
 if (!config.webDir) app.log.warn("No built website found; serving the API only");

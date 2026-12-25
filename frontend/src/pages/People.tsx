@@ -9,6 +9,7 @@ import { Avatar, ErrorText, Loading, Notice, PageHeader, PersonLink, Sheet } fro
 import { decode, draw, toJpeg } from "../photo.ts";
 import { ago, useAction, useLoad, usePosts, useSession } from "../hooks.ts";
 import { mediaUrl } from "../platform.ts";
+import { AboutStudy } from "./Welcome.tsx";
 
 export function Profile() {
   const { username = "" } = useParams();
@@ -142,6 +143,7 @@ export function Settings({ onSignedOut }: { onSignedOut: () => void }) {
         <button className="button" disabled={password.busy}>Change password</button>
       </form>
       {saved && <p role="status" className="muted">{saved}</p>}
+      <AboutStudy />
       <section className="form">
         <h2>Leave</h2>
         <button className="button" onClick={() => leave.run(async () => (await api.logout(), onSignedOut()))}>Log out</button>

@@ -79,6 +79,7 @@ export interface Notification {
 
 export interface StudyInfo {
   registration: "open" | "code" | "closed";
+  contact: string;
   consentTitle: string;
   consentText: string;
   consentVersion: number;

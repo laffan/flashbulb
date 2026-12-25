@@ -1,7 +1,7 @@
 import type { Artifact, Task } from "../../engine/index.ts";
 import { nextDecayAt, planStep, ProviderError, runImageTask, runTextTask } from "../../engine/index.ts";
 import type { Context } from "../context.ts";
-import { engineHost } from "./connections.ts";
+import { connectionKind, engineHost } from "./connections.ts";
 import { activeProfile } from "./profiles.ts";
 
 const HOUR = 3_600_000;
@@ -56,7 +56,7 @@ export async function decayPost(ctx: Context, postId: string, trigger: "schedule
     for (const task of tasks) {
       const started = Date.now();
       const log = (status: string, error: string | null) =>
-        logRun(ctx, post.id, step, trigger, profile.version, task, host.connection(task.connection)?.kind ?? "missing", status, error, Date.now() - started);
+        logRun(ctx, post.id, step, trigger, profile.version, task, connectionKind(ctx, task.connection), status, error, Date.now() - started);
       try {
         let value: string;
         if (task.target === "image") {

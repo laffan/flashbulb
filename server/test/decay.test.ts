@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, test } from "node:test";
 import type { DecayProfile } from "../engine/index.ts";
+import { Keys } from "../src/crypto.ts";
 import { decayPost } from "../src/decay/step.ts";
 import { runDuePosts } from "../src/decay/worker.ts";
 import { DEFAULT_SETTINGS, saveSettings } from "../src/settings.ts";
@@ -224,6 +225,25 @@ test("admin: keys are never returned, stored encrypted, and kept when omitted", 
   assert.equal((await admin.call("DELETE", "/admin/connections/main")).status, 409, "in use by the active profile");
   const check = await admin.call("POST", "/admin/connections/main/test", { target: "image", model: "img-1" });
   assert.equal(check.body.ok, true);
+});
+
+test("a changed APP_SECRET is reported and logged, and entering the key again fixes it", async () => {
+  const { admin, calls } = await withProvider();
+  const { body: post } = await admin.post({ caption: "Lunch" });
+  h.ctx.db.prepare("UPDATE connections SET api_key_enc = ?").run(new Keys("the old secret").encrypt("sk-live-abcd"));
+
+  const step = await admin.call("POST", `/admin/posts/${post.id}/step`);
+  assert.match(JSON.stringify(step.body), /APP_SECRET has changed/);
+  assert.equal(calls.length, 0);
+  const run = h.ctx.db.prepare("SELECT status, kind, error FROM runs").get() as Record<string, string>;
+  assert.equal(run.status, "error");
+  assert.equal(run.kind, "openai");
+  assert.match(run.error!, /APP_SECRET/);
+  assert.equal((await admin.call("GET", "/admin/connections")).status, 200, "the page to fix it on still opens");
+  assert.equal((await admin.call("POST", "/admin/connections/main/test", { target: "text", model: "m" })).status, 409);
+
+  await admin.call("PUT", "/admin/connections/main", { kind: "openai", apiKey: "sk-live-abcd" });
+  assert.equal((await admin.call("POST", "/admin/connections/main/test", { target: "text", model: "m" })).body.ok, true);
 });
 
 test("admin: invalid profiles are refused with a reason; ordinary users are kept out", async () => {

@@ -14,7 +14,23 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// Release signing. Create gen/android/keystore.properties as described in app/README.md; it is ignored by git.
+val keystore = Properties().apply {
+    val propFile = rootProject.file("keystore.properties")
+    if (propFile.exists()) {
+        propFile.inputStream().use { load(it) }
+    }
+}
+
 android {
+    if (!keystore.isEmpty) {
+        signingConfigs.create("release") {
+            storeFile = file(keystore.getProperty("storeFile"))
+            storePassword = keystore.getProperty("password")
+            keyAlias = keystore.getProperty("keyAlias")
+            keyPassword = keystore.getProperty("password")
+        }
+    }
     compileSdk = 37
     namespace = "art.flashbulb.client"
     defaultConfig {
@@ -39,6 +55,7 @@ android {
             }
         }
         getByName("release") {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                enable = true
             }
