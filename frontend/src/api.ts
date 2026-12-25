@@ -24,7 +24,7 @@ export async function request<R>(method: Method, path: string, body?: object): P
   const form = body instanceof FormData;
   let res: Response;
   try {
-    res = await fetch(`${platform.apiBase}/api${path}`, {
+    res = await platform.fetch(`${platform.apiBase}/api${path}`, {
       method,
       headers: {
         "x-flashbulb-client": platform.client,

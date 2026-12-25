@@ -1,5 +1,6 @@
 import type { HttpTemplate } from "@flashbulb/engine";
 import { useState } from "react";
+import { confirm } from "../confirm.ts";
 import type { AdminConnection, ConnectionCheck, ConnectionInput } from "../api.ts";
 import { ErrorText } from "../components/ui.tsx";
 import { useAction } from "../hooks.ts";
@@ -73,7 +74,7 @@ export function ConnectionEditor({ connection, kinds, onSave, onDelete, onTest }
       <ErrorText>{error}</ErrorText>
       <div className="button-row">
         <button className="button primary" disabled={busy}>{connection ? "Save connection" : "Add connection"}</button>
-        {connection && onDelete && <button type="button" className="button danger" disabled={busy} onClick={() => confirm(`Delete the connection “${connection.name}”?`) && run(onDelete)}>Delete</button>}
+        {connection && onDelete && <button type="button" className="button danger" disabled={busy} onClick={async () => (await confirm(`Delete the connection “${connection.name}”?`, "Delete")) && run(onDelete)}>Delete</button>}
       </div>
       {connection && onTest && <Tester info={info} onTest={onTest} />}
     </form>

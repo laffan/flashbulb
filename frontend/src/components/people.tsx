@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { confirm } from "../confirm.ts";
 import type { PersonWithRelation, Relation } from "../api.ts";
 import { api } from "../api.ts";
 import { useAction } from "../hooks.ts";
@@ -27,7 +28,7 @@ export function FriendButton({ person, onChange }: { person: PersonWithRelation;
       </span>
     );
     case "friends": return (
-      <button className="button" disabled={busy} onClick={() => confirm(`Remove ${person.username} from your friends?`) && remove()}>Friends</button>
+      <button className="button" disabled={busy} onClick={async () => (await confirm(`Remove ${person.username} from your friends?`, "Remove")) && remove()}>Friends</button>
     );
     case "blocked": return <button className="button" disabled={busy} onClick={() => act(() => api.unblock(person.id))}>Unblock</button>;
   }

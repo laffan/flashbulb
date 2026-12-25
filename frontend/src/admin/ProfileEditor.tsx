@@ -2,6 +2,7 @@ import { formatAge, IMAGE_VARIABLES, TEXT_VARIABLES, timeline, unknownVariables 
 import type { ConnectionKind, DecayProfile, Operation, Target } from "@flashbulb/engine";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { confirm } from "../confirm.ts";
 
 /** Edits a decay profile. Shared by the admin page and the testbed. */
 
@@ -127,7 +128,7 @@ function Operations({ value, onChange }: { value: Operation[]; onChange: (ops: O
                 <Num label="From step" value={op.fromStep} min={1} step={1} onChange={(v) => update(i, { fromStep: Math.round(v) })} />
               </div>
               <PromptField label="Instruction" value={op.instruction} rows={3} variables={IMAGE_VARIABLES.filter((v) => v !== "instructions")} onChange={(instruction) => update(i, { instruction })} />
-              <button type="button" className="text-button danger" onClick={() => confirm(`Remove “${op.label}”?`) && onChange(value.filter((_, x) => x !== i))}>Remove operation</button>
+              <button type="button" className="text-button danger" onClick={async () => (await confirm(`Remove “${op.label}”?`, "Remove")) && onChange(value.filter((_, x) => x !== i))}>Remove operation</button>
             </details>
           ))}
           <button type="button" className="text-button" onClick={() => add(t.id)}>Add operation</button>

@@ -1,0 +1,28 @@
+html { scroll-padding-top: 120px; }
+.testbed > header { position: sticky; top: 0; z-index: 3; justify-content: space-between; }
+.testbed > header nav button { padding: 0 0 12px; color: var(--muted); font-weight: 600; font-size: 0.94rem; border-bottom: 2px solid transparent; }
+.testbed > header nav button.active { color: var(--ink); border-color: var(--blue); }
+.testbed > main[hidden] { display: none; }
+.testbed > main.wide { max-width: none; }
+.stack { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.stack h2 { margin-top: 6px; }
+.narrow { max-width: 380px; }
+
+.bench { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 32px; }
+/* Scrolls by itself, so that picking operations does not move the results away. */
+.bench > aside { position: sticky; top: 61px; align-self: start; max-height: calc(100dvh - 73px); overflow-y: auto; padding: 0 6px 12px 4px; margin-left: -4px; }
+.drop { display: grid; place-items: center; min-height: 170px; padding: 18px; border: 1.5px dashed var(--muted); border-radius: var(--radius); color: var(--muted); text-align: center; cursor: pointer; }
+.drop.filled { min-height: 0; padding: 0; border: 0; }
+.drop img { max-height: 300px; border-radius: 6px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 58px; position: sticky; top: 53px; z-index: 2; margin-top: -8px; padding: 8px 0; background: var(--paper); }
+.inline { display: flex; align-items: center; gap: 8px; font-weight: 400; margin-left: 10px; }
+.inline input { width: 68px; }
+.run { display: grid; gap: 12px; }
+.frame { display: block; }
+.run .film figure { width: 190px; }
+
+.testbed .sheet:not(.confirm) { width: min(940px, 94vw); }
+.compare { position: relative; justify-self: center; }
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.divider { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35); }
+.bench .segmented { justify-self: start; }

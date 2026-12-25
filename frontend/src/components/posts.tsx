@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
+import { confirm } from "../confirm.ts";
 import type { Post } from "../api.ts";
 import { api } from "../api.ts";
 import { ago, dateTime, useAction } from "../hooks.ts";
@@ -84,7 +85,7 @@ function PostMenu({ post, onClose, onDelete }: { post: Post; onClose: () => void
     <Sheet title="Post options" onClose={onClose}>
       <div className="menu">
         {post.mine ? (
-          <button className="danger" disabled={busy} onClick={() => confirm("Delete this post for good?") && run(async () => {
+          <button className="danger" disabled={busy} onClick={async () => (await confirm("Delete this post for good?", "Delete")) && run(async () => {
             await api.deletePost(post.id);
             onClose();
             onDelete();
@@ -92,7 +93,7 @@ function PostMenu({ post, onClose, onDelete }: { post: Post; onClose: () => void
         ) : (
           <>
             <button onClick={() => setReporting(true)}>Report post</button>
-            <button className="danger" disabled={busy} onClick={() => confirm(`Block ${post.author.username}? You will no longer see each other.`) && run(async () => {
+            <button className="danger" disabled={busy} onClick={async () => (await confirm(`Block ${post.author.username}? You will no longer see each other.`, "Block")) && run(async () => {
               await api.block(post.author.id);
               onClose();
               onDelete();

@@ -4,8 +4,8 @@ import { api } from "../api.ts";
 import { Camera, usesNativeCamera } from "../components/Camera.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { ErrorText, PageHeader } from "../components/ui.tsx";
-import { FILTERS, SHAPES } from "../filters.ts";
-import type { Crop } from "../filters.ts";
+import { FILTERS, shapeFor, SHAPES } from "../filters.ts";
+import type { Crop, Shape } from "../filters.ts";
 import { useAction } from "../hooks.ts";
 import { decode, draw, toJpeg } from "../photo.ts";
 
@@ -17,7 +17,7 @@ export function NewPost() {
   const [source, setSource] = useState<ImageBitmap | null>(null);
   const [camera, setCamera] = useState(false);
   const [stage, setStage] = useState<"edit" | "details">("edit");
-  const [shape, setShape] = useState<(typeof SHAPES)[number]>(SHAPES[0]);
+  const [shape, setShape] = useState<Shape>(SHAPES[0]);
   const [crop, setCrop] = useState(CENTRED);
   const [filter, setFilter] = useState("none");
   const [strength, setStrength] = useState(1);
@@ -36,8 +36,7 @@ export function NewPost() {
 
   const open = (file: Blob | undefined) => file && run(async () => {
     const bitmap = await decode(file);
-    const ratio = bitmap.width / bitmap.height;
-    setShape(ratio > 1.2 ? SHAPES[2] : ratio < 0.83 ? SHAPES[1] : SHAPES[0]);
+    setShape(shapeFor(bitmap.width / bitmap.height));
     setCrop(CENTRED);
     setSource(bitmap);
     setCamera(false);

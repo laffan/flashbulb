@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Connection } from "../../engine/index.ts";
-import { CONNECTION_KINDS, describeIssues, editImage, parseProfile, rewriteText } from "../../engine/index.ts";
+import { checkConnection, CONNECTION_KINDS, dataUrl, describeIssues, parseProfile } from "../../engine/index.ts";
 import type {
   AdminConnection, AdminOverview, AdminPost, AdminPostDetail, AdminProfile, AdminReport, AdminRun, AdminUser, ProfileSummary,
 } from "../api-types.ts";
@@ -14,6 +14,7 @@ import { decayPost, restorePost } from "../decay/step.ts";
 import { MAX_FAILURES, realCallsToday } from "../decay/worker.ts";
 import { admin, HttpError, notFound, page, pageQuery, parse, readCursor } from "../http.ts";
 import type { UserRow } from "../http.ts";
+import { testDrawing } from "../media.ts";
 import { getSettings, saveSettings, settingsSchema } from "../settings.ts";
 import { deletePost, deleteUser, person } from "../social.ts";
 import type { PersonRow } from "../social.ts";
@@ -108,23 +109,8 @@ export function adminRoutes(app: FastifyInstance, ctx: Context) {
     const body = parse(z.object({ target: z.enum(["image", "text"]), model: z.string().max(200).default("") }), req.body);
     const connection: Connection | undefined = findConnection(ctx, req.params.name);
     if (!connection) throw notFound("No such connection");
-    const host = engineHost(ctx);
-    const started = Date.now();
-    try {
-      if (body.target === "text") {
-        const text = "We ate lunch by the harbour and Sam dropped his sandwich.";
-        const output = await rewriteText(connection, {
-          model: body.model, system: "Reply with the rewritten sentence only.", prompt: `Rewrite this sentence, changing one small detail:\n${text}`,
-          text, severity: 0.5, params: {},
-        }, host);
-        return { ok: true, ms: Date.now() - started, text: output };
-      }
-      const image = await testCard();
-      const result = await editImage(connection, { model: body.model, prompt: "Remove the red circle from this image.", image, severity: 0.5, params: {} }, host);
-      return { ok: true, ms: Date.now() - started, image: `data:${result.mime};base64,${Buffer.from(result.bytes).toString("base64")}` };
-    } catch (e) {
-      return { ok: false, ms: Date.now() - started, error: e instanceof Error ? e.message : String(e) };
-    }
+    const { image, ...result } = await checkConnection(connection, body, await testDrawing(), engineHost(ctx));
+    return { ...result, ...(image ? { image: dataUrl(image.mime, image.bytes) } : {}) };
   });
 
   /* ---- decay profile ---- */
@@ -298,14 +284,4 @@ export function adminRoutes(app: FastifyInstance, ctx: Context) {
     db.prepare("UPDATE reports SET resolved_at = ? WHERE id = ?").run(Date.now(), Number(req.params.id));
     return { ok: true };
   });
-}
-
-/** A drawn picture with nobody in it, so testing a connection never sends a participant's photo. */
-async function testCard() {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
-    <rect width="1024" height="640" fill="#9cc3e6"/><rect y="640" width="1024" height="384" fill="#5b8c5a"/>
-    <rect x="600" y="420" width="260" height="260" fill="#d9c7a3"/><polygon points="570,420 730,290 890,420" fill="#7a4b3a"/>
-    <circle cx="260" cy="620" r="110" fill="#d0312d"/></svg>`;
-  const { default: sharp } = await import("sharp");
-  return { bytes: await sharp(Buffer.from(svg)).jpeg({ quality: 90 }).toBuffer(), mime: "image/jpeg", width: 1024, height: 1024 };
 }

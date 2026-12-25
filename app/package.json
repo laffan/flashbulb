@@ -1,1 +1,30 @@
-{"name":"@flashbulb/app","private":true,"version":"0.1.0","type":"module"}
+{
+  "name": "@flashbulb/app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json",
+    "tauri": "tauri",
+    "ios": "tauri ios dev",
+    "ios:release": "tauri ios build --export-method app-store-connect",
+    "android": "tauri android dev",
+    "android:release": "tauri android build --aab"
+  },
+  "dependencies": {
+    "@flashbulb/frontend": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

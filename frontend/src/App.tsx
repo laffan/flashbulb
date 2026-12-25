@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { api, setSessionProblemHandler } from "./api.ts";
 import type { Me } from "./api.ts";
@@ -10,11 +11,10 @@ import { NewPost } from "./pages/NewPost.tsx";
 import { Activity, Friends, Profile, Settings } from "./pages/People.tsx";
 import { PostPage } from "./pages/PostPage.tsx";
 import { Consent, Welcome } from "./pages/Welcome.tsx";
-import { platform, tokenStore } from "./platform.ts";
+import { tokenStore } from "./platform.ts";
 
-const Admin = lazy(() => import("./admin/Admin.tsx"));
-
-export function App() {
+/** `adminPage` is passed in by the website, so that the phone app does not contain it at all. */
+export function App({ adminPage }: { adminPage?: ReactNode }) {
   /** undefined: still finding out. null: signed out. */
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [offline, setOffline] = useState(false);
@@ -37,8 +37,8 @@ export function App() {
   if (me === null) return <Welcome onSignedIn={setMe} />;
 
   const session = { me, setMe, refresh: () => void api.me().then(setMe, () => {}) };
-  const admin = me.role === "admin" && platform.client === "web" && (
-    <Route path="/admin/*" element={<Suspense fallback={<Loading />}><Admin /></Suspense>} />
+  const admin = adminPage && me.role === "admin" && (
+    <Route path="/admin/*" element={<Suspense fallback={<Loading />}>{adminPage}</Suspense>} />
   );
   return (
     <SessionContext value={session}>

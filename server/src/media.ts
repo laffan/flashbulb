@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { Readable } from "node:stream";
 import sharp from "sharp";
+import { DRAWING_SVG } from "../engine/index.ts";
 import type { ImageBytes } from "../engine/index.ts";
 import type { Keys } from "./crypto.ts";
 import { newId } from "./crypto.ts";
@@ -109,4 +110,8 @@ export async function simulateImage(image: ImageBytes, severity: number): Promis
     .toBuffer()
     .then((b) => sharp(b).modulate({ saturation: 1 - 0.35 * severity }).blur(0.5 + severity * 1.2).jpeg(JPEG).toBuffer());
   return { bytes, mime: "image/jpeg", width, height };
+}
+
+export async function testDrawing(): Promise<ImageBytes> {
+  return { bytes: await sharp(Buffer.from(DRAWING_SVG)).jpeg({ quality: 90 }).toBuffer(), mime: "image/jpeg", width: 1024, height: 1024 };
 }

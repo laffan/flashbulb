@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { confirm } from "../confirm.ts";
 import { adminApi } from "../api.ts";
 import type { AdminPost, AdminPostDetail, AdminRun, AdminVersion } from "../api.ts";
 import { ErrorText, Loading } from "../components/ui.tsx";
@@ -58,8 +59,8 @@ export function PostDetail() {
         <button className="button primary" disabled={action.busy} onClick={step}>{action.busy ? "Working" : "Degrade one step now"}</button>
         <button className="button" disabled={action.busy} onClick={() => action.run(async () => setData(await adminApi.pause(id, !post.paused)))}>{post.paused ? "Resume" : "Pause"}</button>
         {post.failures > 0 && !post.paused && <button className="button" disabled={action.busy} onClick={() => action.run(async () => setData(await adminApi.pause(id, false)))}>Clear errors</button>}
-        <button className="button" disabled={action.busy || post.step === 0} onClick={() => confirm("Put this post back to how it was shared? Its history is kept.") && action.run(async () => setData(await adminApi.restore(id)))}>Restore original</button>
-        <button className="button danger" disabled={action.busy} onClick={() => confirm("Delete this post, its original and its whole history?") && action.run(async () => (await adminApi.deletePost(id), navigate("/admin/posts")))}>Delete</button>
+        <button className="button" disabled={action.busy || post.step === 0} onClick={async () => (await confirm("Put this post back to how it was shared? Its history is kept.", "Restore")) && action.run(async () => setData(await adminApi.restore(id)))}>Restore original</button>
+        <button className="button danger" disabled={action.busy} onClick={async () => (await confirm("Delete this post, its original and its whole history?", "Delete")) && action.run(async () => (await adminApi.deletePost(id), navigate("/admin/posts")))}>Delete</button>
       </div>
       <p role="status" className="muted">{status}</p>
       <ErrorText>{action.error}</ErrorText>
@@ -70,7 +71,7 @@ export function PostDetail() {
       <TextHistory title="Location" versions={of("location")} />
       {post.comments.map((c) => (
         <TextHistory key={c.id} title={`Comment by ${c.author.username}`} versions={of("comment", c.id)}
-          action={<button className="text-button danger" onClick={() => confirm("Delete this comment and its history?") && action.run(async () => (await adminApi.deleteComment(c.id), setData(await adminApi.post(id))))}>Delete comment</button>} />
+          action={<button className="text-button danger" onClick={async () => (await confirm("Delete this comment and its history?", "Delete")) && action.run(async () => (await adminApi.deleteComment(c.id), setData(await adminApi.post(id))))}>Delete comment</button>} />
       ))}
       <Runs post={post} />
     </>

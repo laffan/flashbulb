@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { confirm } from "../confirm.ts";
 import { adminApi } from "../api.ts";
 import type { AdminUser } from "../api.ts";
 import { ErrorText, Loading } from "../components/ui.tsx";
@@ -19,7 +20,7 @@ export function People() {
     const next = prompt(`New password for ${u.username} (at least 10 characters). They will be logged out everywhere.`);
     if (next) void run(() => adminApi.resetPassword(u.id, next));
   };
-  const remove = (u: AdminUser) => confirm(`Permanently delete ${u.username}, all their photos, comments and every record of them?`) && run(async () => {
+  const remove = async (u: AdminUser) => (await confirm(`Permanently delete ${u.username}, all their photos, comments and every record of them?`, "Delete")) && run(async () => {
     await adminApi.deleteUser(u.id);
     users.setData((all) => all!.filter((x) => x.id !== u.id));
   });

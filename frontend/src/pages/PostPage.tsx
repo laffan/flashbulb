@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { confirm } from "../confirm.ts";
 import { api } from "../api.ts";
 import type { Comment } from "../api.ts";
 import { Icon } from "../components/Icon.tsx";
@@ -31,7 +32,7 @@ export function PostPage() {
             <PersonLink person={c.author}><Avatar person={c.author} size={30} /></PersonLink>
             <div><p><PersonLink person={c.author} /> {c.body}</p><small className="muted">{ago(c.createdAt)}</small></div>
             {c.canDelete
-              ? <button className="icon-button" aria-label="Delete comment" disabled={busy} onClick={() => confirm("Delete this comment?") && run(async () => {
+              ? <button className="icon-button" aria-label="Delete comment" disabled={busy} onClick={async () => (await confirm("Delete this comment?", "Delete")) && run(async () => {
                   await api.deleteComment(c.id);
                   comments.setData((all) => all!.filter((x) => x.id !== c.id));
                   setCount(post.data!.comments - 1);

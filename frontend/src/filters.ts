@@ -100,6 +100,9 @@ export const SHAPES = [
 ] as const;
 export type Shape = (typeof SHAPES)[number];
 
+/** The shape that crops least from a photo with this width/height ratio. */
+export const shapeFor = (ratio: number): Shape => (ratio > 1.2 ? SHAPES[2] : ratio < 0.83 ? SHAPES[1] : SHAPES[0]);
+
 export interface Crop {
   /** Centre of the crop in the source, 0..1. */
   cx: number;

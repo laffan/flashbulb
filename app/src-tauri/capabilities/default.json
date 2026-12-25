@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "description": "The page uses no native commands.",
+  "windows": ["main"],
+  "permissions": []
+}
